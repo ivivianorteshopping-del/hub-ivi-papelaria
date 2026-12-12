@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub Ivi Papelaria Criativa — Sumaúma Park Shopping</title>
+  <!-- Versão interna: v_12.12.2026_hub_firestore -->
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --primary: #14532d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+
+    .portal-shell { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    .portal-header {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
+    }
+    .brand-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--primary); }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .portal-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-panel-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: #374151;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .nav-panel-btn:hover { background: #f9fafb; border-color: #cbd5e1; }
+    .nav-panel-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(20, 83, 45, 0.22);
+    }
+
+    .container {
+      width: 100%;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge { padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge-saved { background: var(--primary-soft); color: var(--primary); transition: 0.2s; }
+    .badge-warn { background: var(--accent-soft); color: var(--accent); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+    .badge-time { background: #f3f4f6; color: #374151; }
+
+    .actions-wrap { position: relative; display: flex; gap: 8px; align-items: center; }
+    .btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+    .btn-amber:hover { background: #d97706; }
+    .btn-danger-outline { border-color: #fecaca; background: #fff; color: var(--danger); }
+    .btn-danger-outline:hover { background: var(--danger-soft); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .dropdown { position: absolute; right: 0; top: 110%; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); min-width: 240px; z-index: 50; display: none; overflow: hidden; }
+    .dropdown.open { display: block; }
+    .dropdown button { width: 100%; text-align: left; padding: 10px 14px; border: none; background: #fff; cursor: pointer; font-size: 13px; color: var(--text); display: block; }
+    .dropdown button:hover { background: #f3f4f6; }
+
+    header { text-align: center; margin-bottom: 16px; }
+    header h1 { margin: 0 0 6px; font-size: 20px; color: var(--primary); letter-spacing: 0.3px; }
+    .meta-bar { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 700; color: #1f2937; }
+    .meta-edit-box { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 10px; }
+    .meta-edit-box input { width: 105px; border: 1px solid #86efac; border-radius: 6px; padding: 4px 6px; font-weight: 700; font-size: 14px; color: var(--primary); background: #fff; }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f3f4f6; padding: 5px; border-radius: 12px; margin-bottom: 16px; }
+    .tab-btn { border: none; background: transparent; padding: 10px; border-radius: 9px; font-weight: 700; font-size: 14px; color: #4b5563; cursor: pointer; transition: 0.15s; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .controls-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin-bottom: 14px; }
+    .control-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; color: var(--text); }
+
+    .window-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+    .window-label { font-size: 13px; font-weight: 700; color: #334155; }
+    .window-inputs { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #1f2937; }
+    .hour-input { width: 58px; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 800; color: var(--primary); text-align: center; background: #fff; }
+    .hour-input:focus { outline: none; border-color: var(--primary); background: #f0fdf4; }
+    .window-badge { background: var(--primary-soft); color: var(--primary); padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+
+    .unassigned-card { background: var(--accent-soft); border: 1px solid #fde68a; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .unassigned-info { display: flex; flex-direction: column; gap: 4px; }
+    .unassigned-top { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #92400e; font-size: 14px; }
+    .pill-val { background: #fff; border: 1px solid #fcd34d; padding: 2px 10px; border-radius: 8px; color: #111827; font-weight: 800; }
+    .unassigned-sub { font-size: 12px; color: #b45309; font-weight: 600; }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .section-title { font-weight: 800; font-size: 14px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .pill-count { background: var(--primary-soft); color: var(--primary); padding: 2px 10px; border-radius: 999px; font-size: 12px; }
+
+    .presence-bar { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .presence-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .presence-label { font-size: 13px; font-weight: 600; color: #374151; }
+    .seller-toggles { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toggle-pill { border: 1px solid var(--border); background: #e5e7eb; color: #6b7280; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: line-through; transition: 0.15s; }
+    .toggle-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); text-decoration: none; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    thead th { background: var(--primary); color: #fff; text-align: left; padding: 11px 12px; font-size: 13px; font-weight: 700; }
+    tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) { background: #fafafa; }
+
+    tfoot td { background: #ecfdf5; border-top: 2px solid #86efac; padding: 12px; font-size: 14px; font-weight: 800; color: #111827; }
+
+    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; font-weight: 800; font-size: 12px; margin-right: 8px; }
+    .rank-1 { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .rank-2 { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .rank-3 { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+    .rank-other { background: #f3f4f6; color: #4b5563; }
+
+    .tag-fixed { display: inline-block; margin-top: 4px; background: var(--accent-soft); color: #92400e; border: 1px solid #fcd34d; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+    .val-green { color: var(--primary); font-weight: 800; }
+    .val-red { color: var(--danger); font-weight: 800; }
+    .val-amber { color: var(--accent); font-weight: 800; }
+
+    .inline-sale-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .inline-input-box { display: inline-flex; align-items: center; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 4px 8px; transition: 0.15s; }
+    .inline-input-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.12); background: #f0fdf4; }
+    .inline-prefix { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .inline-sale-input { width: 92px; border: none; outline: none; background: transparent; font-size: 14px; font-weight: 800; color: var(--primary); text-align: right; }
+    .inline-total-hint { font-size: 11px; color: #92400e; font-weight: 700; margin-top: 3px; }
+    .btn-plus-mini { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; width: 28px; height: 28px; border-radius: 7px; font-weight: 800; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .btn-plus-mini:hover { background: var(--primary-soft); color: var(--primary); border-color: #86efac; }
+
+    .tip-hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+    .storage-notice { font-size: 12px; color: var(--muted); background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal h3 { margin: 0 0 12px; color: var(--primary); font-size: 17px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    .form-group input, .form-group select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .add-seller-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .add-seller-row input { flex: 1; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-weight: 600; }
+    .seller-manage-list { max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .seller-manage-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+    .seller-manage-item:last-child { border-bottom: none; }
+    .seller-manage-note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+    .monthly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #f9fafb; }
+    .stat-card .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .stat-card .value { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    .subpanel-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fafafa;
+      margin-bottom: 14px;
+    }
+    .subpanel-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0 0 6px; }
+    .subpanel-desc { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-size: 13px; font-weight: 600;
+    }
+    .check-left { display: flex; align-items: center; gap: 10px; }
+    .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    .digest-box {
+      width: 100%; min-height: 190px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-size: 13px; line-height: 1.5; background: #fff; color: var(--text); resize: vertical;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .controls-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <!-- Portal Header with Primary Venda Hora a Hora first -->
+    <div class="portal-header">
+      <div class="brand-block">
+        <div class="brand-logo">IVI</div>
+        <div>
+          <h2 class="brand-title">Portal Ivi Papelaria Criativa</h2>
+          <div class="brand-sub">Quiosque Sumaúma Park Shopping (1º piso, em frente à Crocs) • 14h às 22h</div>
+        </div>
+      </div>
+
+      <nav class="portal-nav" aria-label="Painéis do Hub">
+        <button class="nav-panel-btn active" id="navVendaHoraBtn">⏱️ Venda Hora a Hora</button>
+        <button class="nav-panel-btn" id="navResumoBtn">📋 Resumo &amp; Escala</button>
+        <button class="nav-panel-btn" id="navOperacaoBtn">🧾 Caixa &amp; Rotina</button>
+      </nav>
+    </div>
+
+    <!-- PAINEL 1 (PRINCIPAL): VENDA HORA A HORA -->
+    <div class="container" id="panelVendaHora">
+      <!-- Top Bar -->
+      <div class="topbar">
+        <div class="badges">
+          <span class="badge badge-warn" id="saveStatus">⏳ Conectando ao Firebase...</span>
+          <span class="badge badge-time" id="clockBadge">--:--</span>
+        </div>
+        <div class="actions-wrap">
+          <button class="btn btn-primary btn-sm" id="manualSaveBtn">💾 Sincronizar Agora</button>
+          <button class="btn" id="actionsBtn">⚙️ Ações ▾</button>
+          <div class="dropdown" id="actionsMenu">
+            <button id="menuTeamBtn">👥 Gerenciar Equipe</button>
+            <button id="menuExportBtn">📤 Baixar Backup (JSON)</button>
+            <button id="menuImportTriggerBtn">📥 Restaurar Backup (JSON)</button>
+            <button id="menuCopyWaBtn">📋 Copiar Resumo WhatsApp</button>
+            <button id="menuResetTodayBtn" style="color:#dc2626;">🗑️ Limpar Lançamentos de Hoje</button>
+          </div>
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header>
+        <h1>IVI PAPELARIA - META HORA A HORA</h1>
+        <div class="meta-bar">
+          <div class="meta-edit-box">
+            <span>Meta Dia (R$):</span>
+            <input type="number" id="dailyGoalInput" step="50" min="0" />
+          </div>
+          <span>|</span>
+          <div class="meta-edit-box">
+            <span>Meta Mês (R$):</span>
+            <input type="number" id="monthlyGoalInput" step="500" min="0" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tabHourlyBtn">⏱️ Meta por Vendedora</button>
+        <button class="tab-btn" id="tabMonthlyBtn">📊 Visão Mensal</button>
+      </div>
+
+      <!-- VIEW: HOURLY -->
+      <div id="viewHourly">
+        <div class="controls-row">
+          <input type="date" id="datePicker" class="control-input" />
+          <div class="window-box">
+            <span class="window-label">🕒 Faixa do Dia:</span>
+            <div class="window-inputs">
+              <span>Início</span>
+              <input type="number" id="startHourInput" class="hour-input" min="0" max="23" step="1" />
+              <span>h até</span>
+              <input type="number" id="endHourInput" class="hour-input" min="1" max="24" step="1" />
+              <span>h</span>
+              <span class="window-badge" id="totalHoursBadge">12h</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Venda Sem Vendedor -->
+        <div class="unassigned-card">
+          <div class="unassigned-info">
+            <div class="unassigned-top">
+              <span>📌 Venda Sem Vendedor (Fixado):</span>
+              <span class="pill-val" id="unassignedValDisplay">R$ 0,00</span>
+            </div>
+            <div class="unassigned-sub" id="unassignedTargetDisplay">Não vinculado</div>
+          </div>
+          <button class="btn btn-amber btn-sm" id="openUnassignedBtn">📌 Fixar / Editar</button>
+        </div>
+
+        <!-- Ranking do Dia -->
+        <div class="section-header">
+          <div class="section-title">
+            <span>🏆 RANKING DO DIA</span>
+            <span class="pill-count" id="activeCountBadge">0 na loja</span>
+          </div>
+          <div style="font-size:13px; font-weight:700; color:#4b5563;">
+            Meta/vendedora: <span id="goalPerSellerDisplay">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="presence-bar">
+          <div class="presence-left">
+            <span class="presence-label">Na loja hoje (clique para ocultar/ativar):</span>
+            <div class="seller-toggles" id="sellerToggles"></div>
+          </div>
+          <button class="btn btn-sm" id="openTeamBtn">👥 Gerenciar Equipe</button>
+        </div>
+
+        <div class="tip-hint">
+          💡 Digite o valor na caixa e aperte <strong>Enter</strong> — o valor que fica na caixa já é a soma com o fixado (quando houver). Para somar uma venda avulsa, clique em <strong>+</strong>.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos. / Vendedora</th>
+                <th>Meta do Dia</th>
+                <th>Vendido até Agora (Digite)</th>
+                <th>Quanto Falta</th>
+                <th>Precisa / Hora</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+            <tfoot id="rankingFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="storage-notice">
+          <span>☁️ Conectado ao <strong>Cloud Firestore</strong> (projeto <code>ivi-papelaria-criativa-aca9d</code>). Você ainda pode baixar um backup JSON quando quiser.</span>
+          <button class="btn btn-sm" id="noticeExportBtn">📤 Baixar Backup</button>
+        </div>
+      </div>
+
+      <!-- VIEW: MONTHLY -->
+      <div id="viewMonthly" class="hidden">
+        <div class="monthly-grid">
+          <div class="stat-card">
+            <div class="label">Meta Mensal</div>
+            <div class="value" id="mGoalVal">R$ 150.000,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Acumulado nos Dias Salvos</div>
+            <div class="value" id="mSoldVal">R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Quanto Falta no Mês</div>
+            <div class="value" id="mMissingVal" style="color:#dc2626;">R$ 150.000,00</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Meta do Dia</th>
+                <th>Total Vendido</th>
+                <th>Diferença</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyBody"></tbody>
+            <tfoot id="monthlyFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL 2: RESUMO & ESCALA -->
+    <div class="container hidden" id="panelResumo">
+      <div class="subpanel-box">
+        <h3 class="subpanel-title">📋 Resumo da Semana &amp; Escala 5x2</h3>
+        <p class="subpanel-desc">Gere o resumo automático com os dados salvos no Firebase para copiar e enviar para a equipe ou para a Berliane.</p>
+        <div class="actions-wrap" style="margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" id="refreshDigestBtn">🔄 Atualizar Resumo Agora</button>
+          <button class="btn btn-sm" id="copyDigestBtn">📋 Copiar Texto</button>
+        </div>
+        <textarea class="digest-box" id="digestOutput" readonly></textarea>
+      </div>
+
+      <div class="subpanel-box" style="margin-bottom:0;">
+        <h3 class="subpanel-title">🗓️ Referências Operacionais do Quiosque</h3>
+        <div class="monthly-grid" style="margin-bottom:0;">
+          <div class="stat-card">
+            <div class="label">Liderança &amp; Turno</div>
+            <div class="value" style="font-size:15px;">Alex &amp; Berliane • 5x2 (40h)</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Horário Operacional</div>
+            <div class="value" style="font-size:15px;">14:00 às 22:00</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Referência de Meta</div>
+            <div class="value" style="font-size:15px;">R$ 5.000/dia • R$ 2.000/vendedora</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL 3: CAIXA & ROTINA -->
+    <div class="container hidden" id="panelOperacao">
+      <div class="subpanel-box" style="margin-bottom:0;">
+        <h3 class="subpanel-title">🧾 Fechamento de Caixa, Sangria (MarketUP) &amp; Rotina</h3>
+        <p class="subpanel-desc">Checklist prático para conferência diária no quiosque da Ivi Papelaria Criativa.</p>
+        <div class="checklist" id="routineChecklist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Gerenciar Equipe -->
+  <div class="modal-backdrop" id="teamModal">
+    <div class="modal">
+      <h3>👥 Gerenciar Equipe de Vendas</h3>
+      <div class="add-seller-row">
+        <input type="text" id="newSellerNameInput" placeholder="Nome da vendedora ou vendedor..." />
+        <button class="btn btn-primary" id="addSellerConfirmBtn">+ Adicionar</button>
+      </div>
+      <div class="seller-manage-list" id="teamManageList"></div>
+      <div class="seller-manage-note">
+        Excluir remove a pessoa da equipe atual e dos próximos dias, mantendo o histórico financeiro dos dias anteriores já fechados.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="closeTeamModalBtn">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Somar Venda Avulsa (+) -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3 id="addModalTitle">➕ Somar Venda</h3>
+      <div class="form-group">
+        <label id="addModalCurrentLabel">Valor atual: R$ 0,00</label>
+        <input type="text" id="sellerAddInput" inputmode="decimal" placeholder="Digite quanto somar (ex: 45,00)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelAddModalBtn">Cancelar</button>
+        <button class="btn btn-primary" id="confirmAddModalBtn">Somar +</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Venda Sem Vendedor -->
+  <div class="modal-backdrop" id="unassignedModal">
+    <div class="modal">
+      <h3>📌 Venda Sem Vendedor (Fixado)</h3>
+      <div class="form-group">
+        <label>Valor Total Fixado (R$)</label>
+        <input type="number" id="unassignedAmountInput" step="0.01" min="0" placeholder="Ex: 24,90" />
+      </div>
+      <div class="form-group">
+        <label>Vincular para qual vendedora?</label>
+        <select id="unassignedSellerSelect"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelUnassignedBtn">Cancelar</button>
+        <button class="btn btn-primary" id="saveUnassignedBtn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2ulhDOyqiJAZK9I-pweu2dr0nmyFQqWU",
+      authDomain: "ivi-papelaria-criativa-aca9d.firebaseapp.com",
+      projectId: "ivi-papelaria-criativa-aca9d",
+      storageBucket: "ivi-papelaria-criativa-aca9d.firebasestorage.app",
+      messagingSenderId: "420532148399",
+      appId: "1:420532148399:web:36dd4507699c37f2f3dc5a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const DEFAULT_SELLERS = ['Camila', 'Karina', 'Suzana', 'Lauriane'];
+    const ROUTINE_ITEMS = [
+      'Conferir fundo de caixa e abertura no MarketUP',
+      'Registrar vendas hora a hora e vincular venda sem vendedor',
+      'Verificar reposição de vitrine e itens de maior giro',
+      'Realizar sangria e conferência de dinheiro/cartões/PIX antes do fechamento',
+      'Atualizar resumo diário da equipe e conferir metas'
+    ];
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let appState = {
+      monthlyGoal: 150000,
+      defaultDailyGoal: 4000,
+      defaultStartHour: 10,
+      defaultEndHour: 22,
+      sellers: [...DEFAULT_SELLERS],
+      days: {},
+      routineDone: []
+    };
+
+    let currentDate = getTodayISO();
+    let addingSeller = null;
+    let isReady = false;
+    let unsubConfig = null;
+    let unsubDays = null;
+
+    function switchPortalPanel(panelName) {
+      document.getElementById('panelVendaHora').classList.toggle('hidden', panelName !== 'venda');
+      document.getElementById('panelResumo').classList.toggle('hidden', panelName !== 'resumo');
+      document.getElementById('panelOperacao').classList.toggle('hidden', panelName !== 'operacao');
+
+      document.getElementById('navVendaHoraBtn').classList.toggle('active', panelName === 'venda');
+      document.getElementById('navResumoBtn').classList.toggle('active', panelName === 'resumo');
+      document.getElementById('navOperacaoBtn').classList.toggle('active', panelName === 'operacao');
+
+      if (panelName === 'resumo') {
+        buildDigestText();
+      } else if (panelName === 'operacao') {
+        renderChecklist();
+      }
+    }
+
+    function setStatusBadge(text, mode = 'saved') {
+      const badge = document.getElementById('saveStatus');
+      badge.textContent = text;
+      badge.className = 'badge ' + (
+        mode === 'err' ? 'badge-err' :
+        mode === 'warn' ? 'badge-warn' :
+        'badge-saved'
+      );
+      if (mode === 'saved') {
+        badge.style.background = '#bbf7d0';
+        setTimeout(() => {
+          if (badge.classList.contains('badge-saved')) {
+            badge.style.background = '#dcfce7';
+          }
+        }, 600);
+      }
+    }
+
+    function normalizeConfig(data) {
+      const sellers = Array.isArray(data?.sellers) && data.sellers.length > 0
+        ? data.sellers
+        : [...DEFAULT_SELLERS];
+      return {
+        monthlyGoal: Number(data?.monthlyGoal) >= 0 ? Number(data.monthlyGoal) : 150000,
+        defaultDailyGoal: Number(data?.defaultDailyGoal) >= 0 ? Number(data.defaultDailyGoal) : 4000,
+        defaultStartHour: data?.defaultStartHour !== undefined ? Number(data.defaultStartHour) : 10,
+        defaultEndHour: data?.defaultEndHour !== undefined ? Number(data.defaultEndHour) : 22,
+        sellers,
+        routineDone: Array.isArray(data?.routineDone) ? data.routineDone : []
+      };
+    }
+
+    function normalizeDay(dateStr, data) {
+      const team = appState.sellers || DEFAULT_SELLERS;
+      const sales = {};
+      team.forEach(s => {
+        sales[s] = Number(data?.sales?.[s]) || 0;
+      });
+      if (data?.sales && typeof data.sales === 'object') {
+        Object.keys(data.sales).forEach(k => {
+          if (sales[k] === undefined) sales[k] = Number(data.sales[k]) || 0;
+        });
+      }
+
+      const activeSellers = Array.isArray(data?.activeSellers)
+        ? data.activeSellers
+        : [...team];
+
+      const unassigned = {
+        amount: Math.max(0, Number(data?.unassigned?.amount) || 0),
+        seller: data?.unassigned?.seller || team[0] || ''
+      };
+
+      return {
+        dailyGoal: data?.dailyGoal !== undefined ? Number(data.dailyGoal) : appState.defaultDailyGoal,
+        startHour: data?.startHour !== undefined ? Number(data.startHour) : appState.defaultStartHour,
+        endHour: data?.endHour !== undefined ? Number(data.endHour) : appState.defaultEndHour,
+        activeSellers,
+        sales,
+        unassigned
+      };
+    }
+
+    function ensureDayData(dateStr) {
+      if (!appState.days[dateStr]) {
+        appState.days[dateStr] = normalizeDay(dateStr, null);
+      } else {
+        appState.days[dateStr] = normalizeDay(dateStr, appState.days[dateStr]);
+      }
+      return appState.days[dateStr];
+    }
+
+    function stampNow() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    async function saveConfigToCloud(label = '✓ Salvo no Firebase') {
+      try {
+        await setDoc(doc(db, 'config', 'geral'), {
+          monthlyGoal: appState.monthlyGoal,
+          defaultDailyGoal: appState.defaultDailyGoal,
+          defaultStartHour: appState.defaultStartHour,
+          defaultEndHour: appState.defaultEndHour,
+          sellers: appState.sellers,
+          routineDone: appState.routineDone,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        setStatusBadge(`${label} (${stampNow()})`, 'saved');
+      } catch (err) {
+        console.error(err);
+        setStatusBadge('⚠️ Erro ao salvar config no Firebase', 'err');
+      }
+    }
+
+    async function saveDayToCloud(dateStr, label = '✓ Salvo no Firebase') {
+      const day = ensureDayData(dateStr);
+      try {
+        await setDoc(doc(db, 'days', dateStr), {
+          dailyGoal: day.dailyGoal,
+          startHour: day.startHour,
+          endHour: day.endHour,
+          activeSellers: day.activeSellers,
+          sales: day.sales,
+          unassigned: day.unassigned,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        setStatusBadge(`${label} (${stampNow()})`, 'saved');
+      } catch (err) {
+        console.error(err);
+        setStatusBadge('⚠️ Erro ao salvar dia no Firebase', 'err');
+      }
+    }
+
+    async function syncNow() {
+      await Promise.all([
+        saveConfigToCloud('✓ Sincronizado'),
+        saveDayToCloud(currentDate, '✓ Sincronizado')
+      ]);
+    }
+
+    function startRealtimeListeners() {
+      if (unsubConfig) unsubConfig();
+      if (unsubDays) unsubDays();
+
+      unsubConfig = onSnapshot(doc(db, 'config', 'geral'), async (snap) => {
+        if (snap.exists()) {
+          const cfg = normalizeConfig(snap.data());
+          appState.monthlyGoal = cfg.monthlyGoal;
+          appState.defaultDailyGoal = cfg.defaultDailyGoal;
+          appState.defaultStartHour = cfg.defaultStartHour;
+          appState.defaultEndHour = cfg.defaultEndHour;
+          appState.sellers = cfg.sellers;
+          appState.routineDone = cfg.routineDone;
+        } else {
+          await saveConfigToCloud('✓ Base inicial criada');
+        }
+        ensureDayData(currentDate);
+        isReady = true;
+        setStatusBadge(`☁️ Conectado ao Firebase (${stampNow()})`, 'saved');
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        setStatusBadge('⚠️ Verifique regras do Firestore', 'err');
+      });
+
+      unsubDays = onSnapshot(collection(db, 'days'), (querySnap) => {
+        const nextDays = {};
+        querySnap.forEach((docSnap) => {
+          nextDays[docSnap.id] = normalizeDay(docSnap.id, docSnap.data());
+        });
+        appState.days = nextDays;
+        ensureDayData(currentDate);
+        if (isReady) {
+          setStatusBadge(`☁️ Sincronizado (${stampNow()})`, 'saved');
+          renderAll();
+        }
+      }, (err) => {
+        console.error(err);
+        setStatusBadge('⚠️ Erro na leitura dos dias', 'err');
+      });
+    }
+
+    function fmtBRL(val) {
+      return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function fmtInputVal(val) {
+      return (Number(val) || 0).toFixed(2).replace('.', ',');
+    }
+
+    function parseBRLInput(str) {
+      if (typeof str === 'number') return str;
+      if (!str) return 0;
+      let clean = String(str).trim().replace(/[R$\s]/g, '');
+      if (clean.includes(',') && clean.includes('.')) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else if (clean.includes(',')) {
+        clean = clean.replace(',', '.');
+      }
+      const num = parseFloat(clean);
+      return isNaN(num) || num < 0 ? 0 : Number(num.toFixed(2));
+    }
+
+    function getSellerFixedAmount(day, sellerName) {
+      if (day.unassigned && day.unassigned.seller === sellerName) {
+        return Math.max(0, Number(day.unassigned.amount) || 0);
+      }
+      return 0;
+    }
+
+    function getSellerBoxTotal(day, sellerName) {
+      const val = Number(day.sales?.[sellerName]) || 0;
+      return Number(val.toFixed(2));
+    }
+
+    function getSellerOwnSales(day, sellerName) {
+      const total = getSellerBoxTotal(day, sellerName);
+      const fixed = getSellerFixedAmount(day, sellerName);
+      return Number(Math.max(0, total - fixed).toFixed(2));
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockBadge').textContent = `🕒 ${hh}:${mm}`;
+    }
+
+    function getRemainingHours(day) {
+      const startH = Number(day.startHour ?? 10);
+      const endH = Number(day.endHour ?? 22);
+      const totalSpan = Math.max(1, endH - startH);
+      const now = new Date();
+      const currentDecimalHour = now.getHours() + now.getMinutes() / 60;
+
+      if (currentDecimalHour <= startH) return totalSpan;
+      if (currentDecimalHour >= endH) return 1;
+      const rem = endH - currentDecimalHour;
+      return rem > 0.25 ? rem : 1;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      const day = ensureDayData(currentDate);
+      const team = appState.sellers || [];
+
+      document.getElementById('datePicker').value = currentDate;
+      document.getElementById('startHourInput').value = day.startHour;
+      document.getElementById('endHourInput').value = day.endHour;
+      const spanHours = Math.max(1, day.endHour - day.startHour);
+      document.getElementById('totalHoursBadge').textContent = `${spanHours}h`;
+
+      if (document.activeElement !== document.getElementById('dailyGoalInput')) {
+        document.getElementById('dailyGoalInput').value = day.dailyGoal;
+      }
+      if (document.activeElement !== document.getElementById('monthlyGoalInput')) {
+        document.getElementById('monthlyGoalInput').value = appState.monthlyGoal;
+      }
+
+      document.getElementById('unassignedValDisplay').textContent = fmtBRL(day.unassigned.amount);
+      document.getElementById('unassignedTargetDisplay').textContent =
+        day.unassigned.amount > 0 && day.unassigned.seller
+          ? `Vinculado para ${day.unassigned.seller}`
+          : 'Nenhum valor fixado';
+
+      const togglesDiv = document.getElementById('sellerToggles');
+      togglesDiv.innerHTML = '';
+      team.forEach(s => {
+        const isActive = day.activeSellers.includes(s);
+        const btn = document.createElement('button');
+        btn.className = 'toggle-pill' + (isActive ? ' active' : '');
+        btn.textContent = (isActive ? '👁️ ' : '🙈 ') + s;
+        btn.onclick = () => toggleSeller(s);
+        togglesDiv.appendChild(btn);
+      });
+
+      const visibleActiveSellers = day.activeSellers.filter(s => team.includes(s));
+      const activeCount = visibleActiveSellers.length;
+      document.getElementById('activeCountBadge').textContent = `${activeCount} na loja`;
+
+      const goalPerSeller = activeCount > 0 ? day.dailyGoal / activeCount : 0;
+      document.getElementById('goalPerSellerDisplay').textContent = fmtBRL(goalPerSeller);
+
+      const remHours = getRemainingHours(day);
+      const rankingList = visibleActiveSellers.map(s => {
+        const fixedBonus = getSellerFixedAmount(day, s);
+        const totalSold = getSellerBoxTotal(day, s);
+        const ownSales = getSellerOwnSales(day, s);
+        const missing = Math.max(0, goalPerSeller - totalSold);
+        const perHour = missing > 0 ? missing / remHours : 0;
+        return { name: s, ownSales, fixedBonus, totalSold, missing, perHour };
+      }).sort((a, b) => b.totalSold - a.totalSold);
+
+      const rankingBody = document.getElementById('rankingBody');
+      rankingBody.innerHTML = '';
+
+      let sumMeta = 0;
+      let sumSold = 0;
+      let sumMissing = 0;
+      let sumPerHour = 0;
+
+      rankingList.forEach((item, idx) => {
+        sumMeta += goalPerSeller;
+        sumSold += item.totalSold;
+        sumMissing += item.missing;
+        sumPerHour += item.perHour;
+
+        const tr = document.createElement('tr');
+        const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-other';
+        const safeName = escapeHTML(item.name);
+
+        tr.innerHTML = `
+          <td>
+            <span class="rank-badge ${rankClass}">${idx + 1}º</span>
+            <strong>${safeName}</strong>
+            ${item.fixedBonus > 0 ? `<div><span class="tag-fixed">+${fmtBRL(item.fixedBonus)} fixado</span></div>` : ''}
+          </td>
+          <td><strong>${fmtBRL(goalPerSeller)}</strong></td>
+          <td>
+            <div class="inline-sale-wrap">
+              <div class="inline-input-box">
+                <span class="inline-prefix">R$</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="inline-sale-input"
+                  value="${fmtInputVal(item.totalSold)}"
+                />
+              </div>
+              <button class="btn-plus-mini" title="Somar uma venda ao valor atual">+</button>
+            </div>
+            ${item.fixedBonus > 0 ? `<div class="inline-total-hint">Vendas: ${fmtBRL(item.ownSales)} + ${fmtBRL(item.fixedBonus)} fixado</div>` : ''}
+          </td>
+          <td class="${item.missing > 0 ? 'val-red' : 'val-green'}">${fmtBRL(item.missing)}</td>
+          <td class="val-amber">${fmtBRL(item.perHour)}/h</td>
+        `;
+
+        const inputEl = tr.querySelector('.inline-sale-input');
+        inputEl.addEventListener('focus', () => inputEl.select());
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') inputEl.blur();
+        });
+        inputEl.addEventListener('blur', () => commitInlineSale(item.name, inputEl.value));
+
+        const plusBtn = tr.querySelector('.btn-plus-mini');
+        plusBtn.onclick = () => openAddModal(item.name);
+
+        rankingBody.appendChild(tr);
+      });
+
+      document.getElementById('rankingFoot').innerHTML = `
+        <tr>
+          <td>TOTAL DA LOJA (${activeCount} ${activeCount === 1 ? 'vendedora' : 'vendedoras'})</td>
+          <td>${fmtBRL(sumMeta)}</td>
+          <td class="val-green">${fmtBRL(sumSold)}</td>
+          <td class="${sumMissing > 0 ? 'val-red' : 'val-green'}">${fmtBRL(sumMissing)}</td>
+          <td class="val-amber">${fmtBRL(sumPerHour)}/h</td>
+        </tr>
+      `;
+
+      renderMonthly();
+      if (!document.getElementById('panelResumo').classList.contains('hidden')) {
+        buildDigestText();
+      }
+      if (!document.getElementById('panelOperacao').classList.contains('hidden')) {
+        renderChecklist();
+      }
+    }
+
+    function renderMonthly() {
+      const mGoal = Number(appState.monthlyGoal) || 150000;
+      const prefix = currentDate.slice(0, 7);
+      let totalMonthSold = 0;
+      let totalMonthDailyGoals = 0;
+
+      const monthlyBody = document.getElementById('monthlyBody');
+      monthlyBody.innerHTML = '';
+
+      const dates = Object.keys(appState.days).filter(d => d.startsWith(prefix)).sort();
+      dates.forEach(d => {
+        const day = appState.days[d];
+        const unassignedAmt = Number(day.unassigned?.amount) || 0;
+        const unassignedSeller = day.unassigned?.seller || null;
+        const daySalesObj = day.sales || {};
+
+        const sellersSum = Object.values(daySalesObj).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const hasLinkedSeller = unassignedSeller && Object.prototype.hasOwnProperty.call(daySalesObj, unassignedSeller);
+        const dayTotal = sellersSum + (unassignedAmt > 0 && !hasLinkedSeller ? unassignedAmt : 0);
+
+        totalMonthSold += dayTotal;
+        totalMonthDailyGoals += (Number(day.dailyGoal) || 0);
+        const diff = dayTotal - (Number(day.dailyGoal) || 0);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${d.split('-').reverse().join('/')}</strong></td>
+          <td>${fmtBRL(day.dailyGoal)}</td>
+          <td class="val-green">${fmtBRL(dayTotal)}</td>
+          <td class="${diff >= 0 ? 'val-green' : 'val-red'}">${fmtBRL(diff)}</td>
+          <td><button class="btn btn-sm open-day-btn" data-date="${d}">Abrir Dia</button></td>
+        `;
+        tr.querySelector('.open-day-btn').onclick = () => {
+          changeDate(d);
+          switchPortalPanel('venda');
+          switchTab('hourly');
+        };
+        monthlyBody.appendChild(tr);
+      });
+
+      const totalDiff = totalMonthSold - totalMonthDailyGoals;
+      document.getElementById('monthlyFoot').innerHTML = `
+        <tr>
+          <td>TOTAL ACUMULADO (${dates.length} ${dates.length === 1 ? 'dia' : 'dias'})</td>
+          <td>${fmtBRL(totalMonthDailyGoals)}</td>
+          <td class="val-green">${fmtBRL(totalMonthSold)}</td>
+          <td class="${totalDiff >= 0 ? 'val-green' : 'val-red'}">${fmtBRL(totalDiff)}</td>
+          <td>-</td>
+        </tr>
+      `;
+
+      document.getElementById('mGoalVal').textContent = fmtBRL(mGoal);
+      document.getElementById('mSoldVal').textContent = fmtBRL(totalMonthSold);
+      document.getElementById('mMissingVal').textContent = fmtBRL(Math.max(0, mGoal - totalMonthSold));
+    }
+
+    function buildDigestText() {
+      const day = ensureDayData(currentDate);
+      const team = appState.sellers || [];
+      const visibleActive = day.activeSellers.filter(s => team.includes(s));
+      const activeCount = visibleActive.length;
+      const goalPerSeller = activeCount > 0 ? day.dailyGoal / activeCount : 0;
+
+      const ranking = visibleActive
+        .map(s => ({ name: s, total: getSellerBoxTotal(day, s) }))
+        .sort((a, b) => b.total - a.total);
+
+      const totalLoja = ranking.reduce((acc, item) => acc + item.total, 0);
+      const faltaLoja = Math.max(0, day.dailyGoal - totalLoja);
+
+      let txt = `*IVI PAPELARIA CRIATIVA — RESUMO (${currentDate.split('-').reverse().join('/')})*\n`;
+      txt += `Quiosque Sumaúma Park Shopping | Turno 14h–22h\n`;
+      txt += `Meta do Dia: ${fmtBRL(day.dailyGoal)} | Realizado: ${fmtBRL(totalLoja)} | Falta: ${fmtBRL(faltaLoja)}\n\n`;
+      txt += `*Ranking do Dia:*\n`;
+      ranking.forEach((r, i) => {
+        const falta = Math.max(0, goalPerSeller - r.total);
+        txt += `${i + 1}º *${r.name}*: ${fmtBRL(r.total)} (Falta ${fmtBRL(falta)})\n`;
+      });
+      document.getElementById('digestOutput').value = txt.trim();
+    }
+
+    function renderChecklist() {
+      const listEl = document.getElementById('routineChecklist');
+      listEl.innerHTML = '';
+      const doneSet = new Set(appState.routineDone || []);
+
+      ROUTINE_ITEMS.forEach((label, idx) => {
+        const isDone = doneSet.has(idx);
+        const div = document.createElement('div');
+        div.className = 'check-item' + (isDone ? ' done' : '');
+
+        const left = document.createElement('div');
+        left.className = 'check-left';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isDone;
+        cb.onchange = async () => {
+          const next = new Set(appState.routineDone || []);
+          if (cb.checked) next.add(idx);
+          else next.delete(idx);
+          appState.routineDone = Array.from(next);
+          renderChecklist();
+          await saveConfigToCloud('✓ Rotina salva');
+        };
+
+        const span = document.createElement('span');
+        span.textContent = label;
+
+        left.appendChild(cb);
+        left.appendChild(span);
+        div.appendChild(left);
+        listEl.appendChild(div);
+      });
+    }
+
+    async function commitInlineSale(sellerName, rawValue) {
+      const day = ensureDayData(currentDate);
+      const parsed = parseBRLInput(rawValue);
+      const fixed = getSellerFixedAmount(day, sellerName);
+      day.sales[sellerName] = Number((parsed + fixed).toFixed(2));
+      renderAll();
+      await saveDayToCloud(currentDate);
+    }
+
+    async function updateHourWindow() {
+      const day = ensureDayData(currentDate);
+      let sH = parseInt(document.getElementById('startHourInput').value, 10);
+      let eH = parseInt(document.getElementById('endHourInput').value, 10);
+
+      if (isNaN(sH)) sH = 10;
+      if (isNaN(eH)) eH = 22;
+
+      sH = Math.max(0, Math.min(23, sH));
+      eH = Math.max(1, Math.min(24, eH));
+      if (eH <= sH) eH = Math.min(24, sH + 1);
+
+      day.startHour = sH;
+      day.endHour = eH;
+      appState.defaultStartHour = sH;
+      appState.defaultEndHour = eH;
+      renderAll();
+      await Promise.all([saveConfigToCloud(), saveDayToCloud(currentDate)]);
+    }
+
+    function openTeamModal() {
+      document.getElementById('newSellerNameInput').value = '';
+      renderTeamManageList();
+      document.getElementById('teamModal').classList.add('open');
+      setTimeout(() => document.getElementById('newSellerNameInput').focus(), 50);
+    }
+
+    function renderTeamManageList() {
+      const listDiv = document.getElementById('teamManageList');
+      listDiv.innerHTML = '';
+      const team = appState.sellers || [];
+
+      team.forEach(name => {
+        const row = document.createElement('div');
+        row.className = 'seller-manage-item';
+
+        const span = document.createElement('span');
+        span.textContent = name;
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger-outline btn-sm';
+        delBtn.textContent = '🗑️ Excluir';
+        delBtn.onclick = () => removeSellerFromTeam(name);
+
+        row.appendChild(span);
+        row.appendChild(delBtn);
+        listDiv.appendChild(row);
+      });
+    }
+
+    async function addNewSeller() {
+      const input = document.getElementById('newSellerNameInput');
+      const rawName = input.value.trim();
+      if (!rawName) return;
+
+      const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const team = appState.sellers || [];
+
+      if (team.some(s => s.toLowerCase() === formattedName.toLowerCase())) {
+        alert(`"${formattedName}" já está na lista da equipe.`);
+        return;
+      }
+
+      appState.sellers.push(formattedName);
+      const day = ensureDayData(currentDate);
+      if (!day.activeSellers.includes(formattedName)) {
+        day.activeSellers.push(formattedName);
+      }
+      if (day.sales[formattedName] === undefined) {
+        day.sales[formattedName] = 0;
+      }
+
+      input.value = '';
+      renderTeamManageList();
+      renderAll();
+      input.focus();
+      await Promise.all([
+        saveConfigToCloud('✓ Equipe atualizada'),
+        saveDayToCloud(currentDate, '✓ Equipe atualizada')
+      ]);
+    }
+
+    async function removeSellerFromTeam(name) {
+      const team = appState.sellers || [];
+      if (team.length <= 1) {
+        alert('A equipe precisa ter pelo menos 1 vendedora.');
+        return;
+      }
+
+      if (!confirm(`Deseja excluir "${name}" da equipe de vendas?`)) return;
+
+      appState.sellers = team.filter(s => s !== name);
+      const todayDay = ensureDayData(currentDate);
+      todayDay.activeSellers = todayDay.activeSellers.filter(s => s !== name);
+      if (todayDay.activeSellers.length === 0 && appState.sellers.length > 0) {
+        todayDay.activeSellers = [appState.sellers[0]];
+      }
+      if (todayDay.sales && Object.prototype.hasOwnProperty.call(todayDay.sales, name)) {
+        delete todayDay.sales[name];
+      }
+      if (todayDay.unassigned && todayDay.unassigned.seller === name) {
+        todayDay.unassigned.seller = appState.sellers[0] || '';
+      }
+
+      renderTeamManageList();
+      renderAll();
+      await Promise.all([
+        saveConfigToCloud('✓ Integrante removida'),
+        saveDayToCloud(currentDate, '✓ Integrante removida')
+      ]);
+    }
+
+    async function updateDailyGoal(val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        const day = ensureDayData(currentDate);
+        day.dailyGoal = num;
+        appState.defaultDailyGoal = num;
+        renderAll();
+        await Promise.all([saveConfigToCloud(), saveDayToCloud(currentDate)]);
+      }
+    }
+
+    async function updateMonthlyGoal(val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        appState.monthlyGoal = num;
+        renderAll();
+        await saveConfigToCloud();
+      }
+    }
+
+    async function changeDate(newDate) {
+      if (!newDate) return;
+      currentDate = newDate;
+      ensureDayData(currentDate);
+      renderAll();
+      await saveDayToCloud(currentDate);
+    }
+
+    async function toggleSeller(name) {
+      const day = ensureDayData(currentDate);
+      const team = appState.sellers || [];
+      const currentActiveInTeam = day.activeSellers.filter(s => team.includes(s));
+
+      if (currentActiveInTeam.includes(name)) {
+        if (currentActiveInTeam.length === 1) return alert('Pelo menos 1 vendedora precisa ficar ativa na loja.');
+        day.activeSellers = currentActiveInTeam.filter(s => s !== name);
+      } else {
+        day.activeSellers = [...currentActiveInTeam, name];
+      }
+      renderAll();
+      await saveDayToCloud(currentDate);
+    }
+
+    function openAddModal(sellerName) {
+      addingSeller = sellerName;
+      const day = ensureDayData(currentDate);
+      const cur = getSellerBoxTotal(day, sellerName);
+      document.getElementById('addModalTitle').textContent = `➕ Somar Venda - ${sellerName}`;
+      document.getElementById('addModalCurrentLabel').textContent = `Valor atual na caixa: ${fmtBRL(cur)} — Quanto deseja somar?`;
+      document.getElementById('sellerAddInput').value = '';
+      document.getElementById('addModal').classList.add('open');
+      setTimeout(() => document.getElementById('sellerAddInput').focus(), 50);
+    }
+
+    async function confirmAddSale() {
+      if (!addingSeller) return;
+      const day = ensureDayData(currentDate);
+      const cur = getSellerBoxTotal(day, addingSeller);
+      const add = parseBRLInput(document.getElementById('sellerAddInput').value);
+      day.sales[addingSeller] = Number((cur + add).toFixed(2));
+      closeModal('addModal');
+      renderAll();
+      await saveDayToCloud(currentDate);
+    }
+
+    function openUnassignedModal() {
+      const day = ensureDayData(currentDate);
+      const team = appState.sellers || [];
+      document.getElementById('unassignedAmountInput').value = day.unassigned.amount || 0;
+      const sel = document.getElementById('unassignedSellerSelect');
+      sel.innerHTML = '';
+      team.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        if (day.unassigned.seller === s) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      document.getElementById('unassignedModal').classList.add('open');
+    }
+
+    async function saveUnassigned() {
+      const day = ensureDayData(currentDate);
+      day.unassigned.amount = parseFloat(document.getElementById('unassignedAmountInput').value) || 0;
+      day.unassigned.seller = document.getElementById('unassignedSellerSelect').value;
+      closeModal('unassignedModal');
+      renderAll();
+      await saveDayToCloud(currentDate);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('viewHourly').classList.toggle('hidden', tab !== 'hourly');
+      document.getElementById('viewMonthly').classList.toggle('hidden', tab !== 'monthly');
+      document.getElementById('tabHourlyBtn').classList.toggle('active', tab === 'hourly');
+      document.getElementById('tabMonthlyBtn').classList.toggle('active', tab === 'monthly');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_ivi_papelaria_${currentDate}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.days) {
+            const cfg = normalizeConfig(parsed);
+            appState.monthlyGoal = cfg.monthlyGoal;
+            appState.defaultDailyGoal = cfg.defaultDailyGoal;
+            appState.defaultStartHour = cfg.defaultStartHour;
+            appState.defaultEndHour = cfg.defaultEndHour;
+            appState.sellers = cfg.sellers;
+            appState.routineDone = cfg.routineDone;
+
+            const daysToSave = [];
+            Object.entries(parsed.days).forEach(([dKey, dVal]) => {
+              appState.days[dKey] = normalizeDay(dKey, dVal);
+              daysToSave.push(saveDayToCloud(dKey, '✓ Backup restaurado'));
+            });
+            await Promise.all([saveConfigToCloud('✓ Backup restaurado'), ...daysToSave]);
+            renderAll();
+            alert('Backup restaurado no Firebase com sucesso!');
+          }
+        } catch (err) {
+          alert('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function resetTodayData() {
+      if (confirm(`Deseja zerar os lançamentos do dia ${currentDate.split('-').reverse().join('/')}?`)) {
+        const team = appState.sellers || [];
+        const zeroSales = {};
+        team.forEach(s => { zeroSales[s] = 0; });
+        appState.days[currentDate] = {
+          dailyGoal: appState.defaultDailyGoal,
+          startHour: appState.defaultStartHour,
+          endHour: appState.defaultEndHour,
+          activeSellers: [...team],
+          sales: zeroSales,
+          unassigned: { amount: 0, seller: team[0] || '' }
+        };
+        renderAll();
+        await saveDayToCloud(currentDate, '✓ Dia zerado');
+      }
+    }
+
+    function copyWhatsAppSummary() {
+      const day = ensureDayData(currentDate);
+      const team = appState.sellers || [];
+      const visibleActive = day.activeSellers.filter(s => team.includes(s));
+      const activeCount = visibleActive.length;
+      const goalPerSeller = activeCount > 0 ? day.dailyGoal / activeCount : 0;
+
+      let text = `*IVI PAPELARIA - PARCIAL (${currentDate.split('-').reverse().join('/')})*\n`;
+      text += `Meta do Dia: ${fmtBRL(day.dailyGoal)} (${day.startHour}h–${day.endHour}h)\n\n`;
+      let totalLoja = 0;
+
+      visibleActive.forEach(s => {
+        const total = getSellerBoxTotal(day, s);
+        totalLoja += total;
+        const falta = Math.max(0, goalPerSeller - total);
+        text += `• *${s}*: ${fmtBRL(total)} (Falta ${fmtBRL(falta)})\n`;
+      });
+
+      const faltaLoja = Math.max(0, day.dailyGoal - totalLoja);
+      text += `\n*TOTAL LOJA:* ${fmtBRL(totalLoja)} (Falta ${fmtBRL(faltaLoja)})`;
+      navigator.clipboard.writeText(text).then(() => alert('Resumo copiado para o WhatsApp!'));
+    }
+
+    // Portal panel navigation
+    document.getElementById('navVendaHoraBtn').onclick = () => switchPortalPanel('venda');
+    document.getElementById('navResumoBtn').onclick = () => switchPortalPanel('resumo');
+    document.getElementById('navOperacaoBtn').onclick = () => switchPortalPanel('operacao');
+    document.getElementById('refreshDigestBtn').onclick = buildDigestText;
+    document.getElementById('copyDigestBtn').onclick = () => {
+      const val = document.getElementById('digestOutput').value;
+      navigator.clipboard.writeText(val).then(() => alert('Resumo copiado!'));
+    };
+
+    // Bind UI events
+    document.getElementById('manualSaveBtn').onclick = syncNow;
+    document.getElementById('actionsBtn').onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById('actionsMenu').classList.toggle('open');
+    };
+    window.addEventListener('click', () => document.getElementById('actionsMenu').classList.remove('open'));
+
+    document.getElementById('menuTeamBtn').onclick = openTeamModal;
+    document.getElementById('openTeamBtn').onclick = openTeamModal;
+    document.getElementById('menuExportBtn').onclick = exportBackup;
+    document.getElementById('noticeExportBtn').onclick = exportBackup;
+    document.getElementById('menuImportTriggerBtn').onclick = () => document.getElementById('importFile').click();
+    document.getElementById('importFile').onchange = importBackup;
+    document.getElementById('menuCopyWaBtn').onclick = copyWhatsAppSummary;
+    document.getElementById('menuResetTodayBtn').onclick = resetTodayData;
+
+    document.getElementById('dailyGoalInput').oninput = (e) => updateDailyGoal(e.target.value);
+    document.getElementById('monthlyGoalInput').oninput = (e) => updateMonthlyGoal(e.target.value);
+    document.getElementById('tabHourlyBtn').onclick = () => switchTab('hourly');
+    document.getElementById('tabMonthlyBtn').onclick = () => switchTab('monthly');
+    document.getElementById('datePicker').onchange = (e) => changeDate(e.target.value);
+
+    ['startHourInput', 'endHourInput'].forEach(id => {
+      const el = document.getElementById(id);
+      el.onchange = updateHourWindow;
+      el.onkeydown = (e) => { if (e.key === 'Enter') el.blur(); };
+    });
+
+    document.getElementById('openUnassignedBtn').onclick = openUnassignedModal;
+    document.getElementById('cancelUnassignedBtn').onclick = () => closeModal('unassignedModal');
+    document.getElementById('saveUnassignedBtn').onclick = saveUnassigned;
+
+    document.getElementById('addSellerConfirmBtn').onclick = addNewSeller;
+    document.getElementById('newSellerNameInput').onkeydown = (e) => {
+      if (e.key === 'Enter') addNewSeller();
+    };
+    document.getElementById('closeTeamModalBtn').onclick = () => closeModal('teamModal');
+
+    document.getElementById('cancelAddModalBtn').onclick = () => closeModal('addModal');
+    document.getElementById('confirmAddModalBtn').onclick = confirmAddSale;
+    document.getElementById('sellerAddInput').onkeydown = (e) => {
+      if (e.key === 'Enter') confirmAddSale();
+    };
+
+    // Auth + Firestore boot
+    updateClock();
+    setInterval(updateClock, 15000);
+    renderAll();
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        startRealtimeListeners();
+      }
+    });
+
+    signInAnonymously(auth).catch((err) => {
+      console.warn('Auth anônimo não ativo ou bloqueado; tentando acesso direto ao Firestore:', err);
+      startRealtimeListeners();
+    });
+  </script>
+</body>
+</html>
